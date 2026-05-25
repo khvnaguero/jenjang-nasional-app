@@ -25,13 +25,14 @@ h1,h3{
   text-align:center;
 }
 
-select,input,button{
+select,input,button,textarea{
   width:100%;
   padding:10px;
   margin-top:10px;
   border-radius:10px;
   border:1px solid #ccc;
   box-sizing:border-box;
+  font-family:Arial, sans-serif;
 }
 
 button{
@@ -55,9 +56,25 @@ button:hover{
 
 .item{
   background:white;
-  padding:8px;
-  margin-top:5px;
+  padding:12px;
+  margin-top:8px;
   border-radius:8px;
+  border-left:4px solid #4CAF50;
+}
+
+.answer-item{
+  background:#e8f5e9;
+  padding:10px;
+  margin-top:5px;
+  margin-left:15px;
+  border-radius:8px;
+  border-left:4px solid #66bb6a;
+  font-size:0.9em;
+}
+
+textarea{
+  resize:vertical;
+  min-height:60px;
 }
 
 iframe{
@@ -69,6 +86,37 @@ iframe{
 
 hr{
   margin:20px 0;
+}
+
+.button-group{
+  display:flex;
+  gap:5px;
+  margin-top:8px;
+}
+
+.btn-answer{
+  background:#2196F3;
+  flex:1;
+}
+
+.btn-answer:hover{
+  background:#0b7dda;
+}
+
+.btn-delete{
+  background:#f44336;
+  padding:8px;
+  flex:0.2;
+}
+
+.btn-delete:hover{
+  background:#da190b;
+}
+
+.question-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
 }
 </style>
 </head>
@@ -151,7 +199,7 @@ Kirim
 
 </div>
 
-<!-- TANYA -->
+<!-- TANYA JAWAB -->
 <div class="box">
 
 <h3>❓ Tanya Jawab</h3>
@@ -298,8 +346,10 @@ function tambahDiskusi(){
 }
 
 // =======================
-// TANYA
+// TANYA JAWAB
 // =======================
+
+let tanyaDatabase = [];
 
 function tambahTanya(){
 
@@ -308,18 +358,109 @@ function tambahTanya(){
 
   if(input.value === "") return;
 
-  let div =
-  document.createElement("div");
+  let tanya = {
+    id: Date.now(),
+    pertanyaan: input.value,
+    jawaban: []
+  };
 
-  div.className = "item";
-
-  div.textContent =
-  "❓ " + input.value;
-
-  document.getElementById("tanyaList")
-  .appendChild(div);
+  tanyaDatabase.push(tanya);
 
   input.value = "";
+  
+  tampilTanya();
+}
+
+function tampilTanya(){
+
+  let container = document.getElementById("tanyaList");
+  container.innerHTML = "";
+
+  tanyaDatabase.forEach((item, index) => {
+
+    let div = document.createElement("div");
+    div.className = "item";
+
+    let headerDiv = document.createElement("div");
+    headerDiv.className = "question-header";
+
+    let questionText = document.createElement("span");
+    questionText.textContent = "❓ " + item.pertanyaan;
+
+    let deleteBtn = document.createElement("button");
+    deleteBtn.className = "btn-delete";
+    deleteBtn.textContent = "✕";
+    deleteBtn.onclick = () => hapusTanya(index);
+
+    headerDiv.appendChild(questionText);
+    headerDiv.appendChild(deleteBtn);
+
+    div.appendChild(headerDiv);
+
+    // Tampilkan jawaban
+    item.jawaban.forEach((jawab, jIdx) => {
+
+      let answerDiv = document.createElement("div");
+      answerDiv.className = "answer-item";
+      answerDiv.innerHTML = 
+        `💬 ${jawab} <button class="btn-delete" onclick="hapusJawab(${index}, ${jIdx})" style="font-size:0.7em; padding:2px 6px;">✕</button>`;
+
+      div.appendChild(answerDiv);
+    });
+
+    // Form untuk jawab
+    let formDiv = document.createElement("div");
+    formDiv.style.marginTop = "8px";
+
+    let textarea = document.createElement("textarea");
+    textarea.id = "jawab-" + item.id;
+    textarea.placeholder = "Tulis jawaban...";
+    textarea.style.marginTop = "5px";
+
+    let buttonDiv = document.createElement("div");
+    buttonDiv.className = "button-group";
+
+    let answerBtn = document.createElement("button");
+    answerBtn.className = "btn-answer";
+    answerBtn.textContent = "Jawab";
+    answerBtn.onclick = () => tambahJawab(index, item.id);
+
+    buttonDiv.appendChild(answerBtn);
+
+    formDiv.appendChild(textarea);
+    formDiv.appendChild(buttonDiv);
+
+    div.appendChild(formDiv);
+
+    container.appendChild(div);
+  });
+}
+
+function tambahJawab(index, itemId){
+
+  let textarea = document.getElementById("jawab-" + itemId);
+
+  if(textarea.value === "") return;
+
+  tanyaDatabase[index].jawaban.push(textarea.value);
+
+  textarea.value = "";
+
+  tampilTanya();
+}
+
+function hapusJawab(index, jIdx){
+
+  tanyaDatabase[index].jawaban.splice(jIdx, 1);
+
+  tampilTanya();
+}
+
+function hapusTanya(index){
+
+  tanyaDatabase.splice(index, 1);
+
+  tampilTanya();
 }
 
 // =======================
