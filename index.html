@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jenjang Nasional App</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  margin:0;
+  background: linear-gradient(135deg,#74ebd5,#acb6e5);
+}
+
+.container{
+  max-width:500px;
+  margin:20px auto;
+  background:white;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1,h3{
+  text-align:center;
+}
+
+select,input,button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  box-sizing:border-box;
+}
+
+button{
+  background:#4CAF50;
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover{
+  background:#45a049;
+}
+
+.box{
+  margin-top:20px;
+  background:#f1f1f1;
+  padding:10px;
+  border-radius:10px;
+}
+
+.item{
+  background:white;
+  padding:8px;
+  margin-top:5px;
+  border-radius:8px;
+}
+
+iframe{
+  width:100%;
+  height:220px;
+  border:none;
+  border-radius:10px;
+}
+
+hr{
+  margin:20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="authBox">
+
+  <h1>🔐 Login Akun</h1>
+
+  <input type="text"
+  id="username"
+  placeholder="Username">
+
+  <input type="password"
+  id="password"
+  placeholder="Password">
+
+  <button onclick="login()">
+  Login
+  </button>
+
+  <hr>
+
+  <h3>📌 Belum punya akun?</h3>
+
+  <input type="text"
+  id="newUsername"
+  placeholder="Buat Username">
+
+  <input type="password"
+  id="newPassword"
+  placeholder="Buat Password">
+
+  <button onclick="register()">
+  Daftar
+  </button>
+
+  <p id="authInfo"></p>
+
+</div>
+
+<!-- APLIKASI -->
+<div class="container"
+id="mainApp"
+style="display:none;">
+
+<h1>📚 Jenjang Nasional</h1>
+
+<!-- PILIH JENJANG -->
+<select id="jenjang"
+onchange="gantiVideo()">
+
+<option value="smp">SMP</option>
+<option value="sma">SMA</option>
+
+</select>
+
+<!-- VIDEO -->
+<h3>🎥 Video Materi</h3>
+
+<iframe id="video"
+src="https://www.youtube.com/embed/2ePf9rue1Ao">
+</iframe>
+
+<!-- DISKUSI -->
+<div class="box">
+
+<h3>💬 Diskusi</h3>
+
+<input id="diskusiInput"
+placeholder="Tulis komentar...">
+
+<button onclick="tambahDiskusi()">
+Kirim
+</button>
+
+<div id="diskusiList"></div>
+
+</div>
+
+<!-- TANYA -->
+<div class="box">
+
+<h3>❓ Tanya Jawab</h3>
+
+<input id="tanyaInput"
+placeholder="Tulis pertanyaan...">
+
+<button onclick="tambahTanya()">
+Tanya
+</button>
+
+<div id="tanyaList"></div>
+
+</div>
+
+<!-- QUIZ -->
+<div class="box">
+
+<h3>📝 Latihan Soal</h3>
+
+<p id="soal"></p>
+
+<button onclick="jawab('A')" id="A"></button>
+<button onclick="jawab('B')" id="B"></button>
+<button onclick="jawab('C')" id="C"></button>
+<button onclick="jawab('D')" id="D"></button>
+
+<p id="hasil"></p>
+
+<p>
+Skor:
+<span id="skor">0</span>
+</p>
+
+<button onclick="nextSoal()">
+Soal Berikutnya
+</button>
+
+</div>
+</div>
+
+<script>
+
+// =======================
+// LOGIN & REGISTER
+// =======================
+
+function register(){
+
+  let user =
+  document.getElementById("newUsername").value;
+
+  let pass =
+  document.getElementById("newPassword").value;
+
+  if(user === "" || pass === ""){
+
+    authInfo.innerHTML =
+    "❌ Isi semua data";
+
+    return;
+  }
+
+  localStorage.setItem("user", user);
+  localStorage.setItem("pass", pass);
+
+  authInfo.innerHTML =
+  "✅ Akun berhasil dibuat!";
+}
+
+function login(){
+
+  let user =
+  document.getElementById("username").value;
+
+  let pass =
+  document.getElementById("password").value;
+
+  let savedUser =
+  localStorage.getItem("user");
+
+  let savedPass =
+  localStorage.getItem("pass");
+
+  if(user === savedUser &&
+     pass === savedPass){
+
+    authBox.style.display = "none";
+    mainApp.style.display = "block";
+
+  } else {
+
+    authInfo.innerHTML =
+    "❌ Username atau Password salah";
+  }
+}
+
+// =======================
+// VIDEO
+// =======================
+
+function gantiVideo(){
+
+  let j =
+  document.getElementById("jenjang").value;
+
+  let v =
+  document.getElementById("video");
+
+  if(j === "smp"){
+
+    v.src =
+    "https://www.youtube.com/embed/2ePf9rue1Ao";
+
+  } else {
+
+    v.src =
+    "https://www.youtube.com/embed/dQw4w9WgXcQ";
+  }
+}
+
+// =======================
+// DISKUSI
+// =======================
+
+function tambahDiskusi(){
+
+  let input =
+  document.getElementById("diskusiInput");
+
+  if(input.value === "") return;
+
+  let div =
+  document.createElement("div");
+
+  div.className = "item";
+
+  div.textContent = input.value;
+
+  document.getElementById("diskusiList")
+  .appendChild(div);
+
+  input.value = "";
+}
+
+// =======================
+// TANYA
+// =======================
+
+function tambahTanya(){
+
+  let input =
+  document.getElementById("tanyaInput");
+
+  if(input.value === "") return;
+
+  let div =
+  document.createElement("div");
+
+  div.className = "item";
+
+  div.textContent =
+  "❓ " + input.value;
+
+  document.getElementById("tanyaList")
+  .appendChild(div);
+
+  input.value = "";
+}
+
+// =======================
+// QUIZ
+// =======================
+
+let soalData = [
+
+{
+tanya:"2 + 2 = ?",
+A:"3",
+B:"4",
+C:"5",
+D:"6",
+benar:"B"
+},
+
+{
+tanya:"Ibukota Indonesia?",
+A:"Bandung",
+B:"Surabaya",
+C:"Jakarta",
+D:"Medan",
+benar:"C"
+},
+
+{
+tanya:"Air mendidih pada suhu?",
+A:"50°C",
+B:"100°C",
+C:"200°C",
+D:"0°C",
+benar:"B"
+},
+
+{
+tanya:"Presiden ke-2 Republik Indonesia?",
+A:"Soekarno",
+B:"B.J. Habibie",
+C:"Soeharto",
+D:"Megawati",
+benar:"C"
+},
+
+{
+tanya:"Siapa penemu komputer pertama?",
+A:"Albert Einstein",
+B:"Charles Babbage",
+C:"Isaac Newton",
+D:"Thomas Edison",
+benar:"B"
+},
+
+{
+tanya:"Reformasi merupakan era baru setelah berakhirnya masa?",
+A:"Kolonial",
+B:"Kerajaan",
+C:"Orde Baru",
+D:"Kemerdekaan",
+benar:"C"
+}
+
+];
+
+let index = 0;
+let skor = 0;
+
+function tampilSoal(){
+
+  let s = soalData[index];
+
+  soal.textContent = s.tanya;
+
+  A.textContent = "A. " + s.A;
+  B.textContent = "B. " + s.B;
+  C.textContent = "C. " + s.C;
+  D.textContent = "D. " + s.D;
+}
+
+function jawab(p){
+
+  if(p === soalData[index].benar){
+
+    hasil.textContent =
+    "✅ Benar!";
+
+    skor++;
+
+  } else {
+
+    hasil.textContent =
+    "❌ Salah!";
+  }
+
+  document.getElementById("skor")
+  .textContent = skor;
+}
+
+function nextSoal(){
+
+  index++;
+
+  if(index >= soalData.length){
+
+    soal.textContent =
+    "🎉 Quiz Selesai!";
+
+    hasil.textContent =
+    "Skor akhir kamu: " + skor;
+
+    return;
+  }
+
+  tampilSoal();
+
+  hasil.textContent = "";
+}
+
+// tampilkan soal pertama
+tampilSoal();
+
+</script>
+
+</body>
+</html>
